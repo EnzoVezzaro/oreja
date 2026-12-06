@@ -260,6 +260,12 @@ python3 -m http.server 8000 -d site      # http://localhost:8000
 
 See [site/README.md](site/README.md) for what is in the folder and the rules it follows.
 
+## Sponsor
+
+Sponsoring Oreja helps maintain the macOS app and test transcription and keyboard workflows. You can support the work through [GitHub Sponsors](https://github.com/sponsors/EnzoVezzaro).
+
+**Company sponsorships:** The [monthly README sponsorship tier](https://github.com/sponsors/EnzoVezzaro) includes space for your company’s name or logo here.
+
 ## License
 
 GPL-3.0-only — see [LICENSE](LICENSE). Repo Shield's [NOTICE](NOTICE) and [AI training policy](AI_TRAINING_POLICY.md)
