@@ -26,8 +26,8 @@ automatically when a real identity is supplied through `OREJA_SIGN_IDENTITY`. `c
 available, and this document does not claim otherwise.
 
 `build/Oreja-0.5.0.dmg` is the versioned UDZO disk image for the 0.5.0 release. It contains an
-ad-hoc-signed app and is not notarized; macOS may require a one-time Gatekeeper approval on another
-Mac. This is the same signing posture as the previous public releases.
+ad-hoc-signed app and is not notarized. Gatekeeper can block this preview. Strict signature integrity
+for an ad-hoc app is not proof of Apple distribution acceptance.
 
 The dylibs are linked with `@rpath` install names and copied into `Contents/Frameworks`, so the
 bundle is self-contained. Verified by hiding `build/lib` and relaunching: the app still starts and
@@ -39,42 +39,34 @@ maps only its own `Contents/Frameworks` copies.
 2. Open it. On the first launch, onboarding requests system audio recording and Music automation.
 3. Enable launch at login in onboarding or Settings if desired.
 
-Because the app is ad-hoc signed, macOS may refuse the first launch on another Mac
-("cannot be opened because the developer cannot be verified"). For local testing only:
-System Settings › Privacy & Security → "Open Anyway", or right-click the app → Open. Never instruct
-users to disable Gatekeeper globally.
+A build you compile locally is for development, not for redistribution. If macOS blocks a downloaded
+preview, leave Gatekeeper enabled. Use a notarized release when available.
 
 Rebuilding changes the code signature. TCC may then treat the app as new and require permissions
 again. This is normal for unsigned development builds.
 
-## Developer ID signing and notarization (not performed)
+## Developer ID signing and notarization
 
-Prerequisites: an Apple Developer Program membership, a "Developer ID Application" certificate in
-the login keychain, and an app-specific password or API key for notarytool.
+The public release path requires a Developer ID Application identity and its private key in an
+accessible macOS keychain, and a notarytool credential profile configured there by an authorized
+Apple Developer Program member. Do not put certificate exports, API keys or passwords in Git.
+
+From a clean checkout:
 
 ```bash
-# 1. Build and sign in one step with a real identity (hardened runtime + timestamp).
-OREJA_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./scripts/build.sh
-
-# 2. Notarize.
-ditto -c -k --keepParent build/Oreja.app build/Oreja.zip
-xcrun notarytool submit build/Oreja.zip \
-  --apple-id "you@example.com" --team-id "TEAMID" --password "@keychain:AC_PASSWORD" \
-  --wait
-xcrun stapler staple build/Oreja.app
-spctl --assess --type execute --verbose build/Oreja.app   # should say accepted
-
-# 3. Optional disk image.
-hdiutil create -volname "Oreja de Van Gogh" -srcfolder build/Oreja.app \
-  -ov -format UDZO build/Oreja.dmg
+export OREJA_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export OREJA_NOTARY_PROFILE="oreja-release"
+./scripts/release-dmg.sh 0.5.1
+./scripts/verify-release-dmg.sh build/Oreja-0.5.1.dmg
 ```
 
-`./scripts/build.sh --no-sign` plus manual `codesign` calls also works if you prefer to control
-signing yourself; sign `Contents/Frameworks/*.dylib` before the app.
-
-Store notarytool credentials once with
-`xcrun notarytool store-credentials AC_PASSWORD --apple-id … --team-id … --password …`.
-Do not commit credentials or API keys.
+The packager fails closed unless Apple accepts both the app archive and the signed disk image.
+It staples both, mounts the result read-only and checks that Gatekeeper accepts the exact app
+inside the image. It never uploads to GitHub or overwrites an existing artifact. Before publishing,
+download the exact candidate on a clean account or second Mac with Gatekeeper enabled; confirm
+it opens, the permission prompts work, and the digest matches. Do not change the public download
+to the candidate until that test passes. Keep the previous release and the notarization receipt
+for rollback and traceability.
 
 ## Sandbox / App Store
 
