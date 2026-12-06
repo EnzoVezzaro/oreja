@@ -17,9 +17,9 @@ taps, with no browser setting or page scripting.
 ## Download
 
 [Oreja 0.5.0](https://github.com/EnzoVezzaro/oreja/releases/latest) is a disk image for macOS 14.2
-or newer, also served from [the landing page](https://oreja-tau.vercel.app/). It is ad-hoc signed
-and not notarized, so the first launch on another Mac needs one Gatekeeper approval (System
-Settings › Privacy & Security › Open Anyway). What changed: [CHANGELOG.md](CHANGELOG.md), with
+or newer, also served from [the landing page](https://oreja-tau.vercel.app/). It is an **unnotarized preview**. macOS can block it with “Apple could not verify Oreja.” If it is
+blocked, leave Gatekeeper enabled and wait for a notarized download, or use the local development
+build below. What changed: [CHANGELOG.md](CHANGELOG.md), with
 [0.5.0 release details](docs/releases/0.5.0.md).
 
 Status: **macOS MVP built and working on the development machine** (macOS 26.6.2, Apple M2). The
@@ -226,7 +226,7 @@ There is no analytics SDK and no server. Full text: [docs/privacy.md](docs/priva
   and captures activity from every tab in that browser. ChatGPT Web and music in the same browser
   cannot be separated; use two browsers.
 - Other apps can be lowered or silenced, not paused: a video keeps playing silently in pause mode.
-- The app is ad-hoc signed and unnotarized, so another Mac will require a Gatekeeper bypass.
+- The 0.5.0 preview is not notarized and can be blocked by Gatekeeper. Use a notarized release or build locally.
 - The name has not been cleared for trademark use; do not publish under it without a search.
 
 ## Roadmap
